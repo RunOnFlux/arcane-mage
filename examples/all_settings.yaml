@@ -19,6 +19,7 @@ nodes:
       memory_mb: 65536 # optional. Overrides the tier's memory
       cpu_limit: 0.8 # optional
       network_limit: 18 # optional
+      vlan_tag: 30 # optional. Proxmox tags the NIC; leave network.vlan unset
     installer: # optional
       auto_reboot: true # default true
       reboot_to_firmware: false # default false

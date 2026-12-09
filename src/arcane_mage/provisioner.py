@@ -695,6 +695,7 @@ class Provisioner:
         memory_mb: int | None = None,
         cpu_limit: float | None = None,
         network_limit: int | None = None,
+        vlan_tag: int | None = None,
     ) -> VmConfig | None:
         """Generate the Proxmox VM configuration for a given tier, its install images named by a
         new install id. Without `vm_id`, the id is the next free one (`vmid_assigned`)."""
@@ -715,6 +716,7 @@ class Provisioner:
 
         disk_rate = f"mbps_rd={disk_limit},mbps_wr={disk_limit}," if disk_limit else ""
         network_rate = f",rate={network_limit}" if network_limit else ""
+        nic_tag = f",tag={vlan_tag}" if vlan_tag else ""
         cpu_limit = cpu_limit or 0
 
         smbios_uuid = str(uuid.uuid4())
@@ -744,7 +746,7 @@ class Provisioner:
             scsi0=f"{storage_images}:{tier_config['scsi_gb']},{disk_rate}discard=on,iothread=1,ssd=1",
             scsi1=f"{storage_images}:0,import-from={storage_import}:import/{config_img}",
             ide2=f"{storage_iso}:iso/{iso_name},media=cdrom",
-            net0=f"model=virtio,bridge={network_bridge}{network_rate}",
+            net0=f"model=virtio,bridge={network_bridge}{nic_tag}{network_rate}",
             scsihw="virtio-scsi-single",
             # virtio-gpu: the console's X pointer is drawn on the cursor plane, not into the
             # frame. The node's console offers text to the viewer's clipboard (Proxmox's
@@ -790,6 +792,10 @@ class Provisioner:
 
         if hv.node_tier not in TIER_CONFIG:
             _cb(False, f"Node tier: {hv.node_tier} does not exist")
+            return False
+
+        if hv.vlan_tag and fluxnode.network.vlan:
+            _cb(False, "VLAN set twice: give hypervisor.vlan_tag or network.vlan, not both")
             return False
 
         cluster_check = await self.validate_cluster(hv.node, hv.vm_name)
@@ -848,6 +854,7 @@ class Provisioner:
             memory_mb=hv.memory_mb,
             cpu_limit=hv.cpu_limit,
             network_limit=hv.network_limit,
+            vlan_tag=hv.vlan_tag,
             startup_config=hv.startup_config,
             tags=hv.tags,
             description=hv.description,

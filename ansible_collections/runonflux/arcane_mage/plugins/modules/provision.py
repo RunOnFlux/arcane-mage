@@ -92,6 +92,9 @@ options:
   network_limit:
     description: Network rate limit in MB/s.
     type: int
+  vlan_tag:
+    description: VLAN tag (1-4094) Proxmox puts on the VM's NIC.
+    type: int
   force_standalone:
     description: >
       Skip cluster detection and the cluster checks, for a cluster member that is to be
@@ -450,6 +453,8 @@ def build_config_dict(params):
         hypervisor["cpu_limit"] = params["cpu_limit"]
     if params.get("network_limit") is not None:
         hypervisor["network_limit"] = params["network_limit"]
+    if params.get("vlan_tag") is not None:
+        hypervisor["vlan_tag"] = params["vlan_tag"]
 
     return {
         "fluxnode": fluxnode,
@@ -527,6 +532,7 @@ def main():
         memory_mb=dict(type="int"),
         cpu_limit=dict(type="float"),
         network_limit=dict(type="int"),
+        vlan_tag=dict(type="int"),
         force_standalone=dict(type="bool", default=False),
         hostname=dict(type="str", required=True),
         console_password=dict(type="str", no_log=True),

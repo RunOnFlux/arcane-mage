@@ -162,6 +162,7 @@ class TestHypervisor:
         hypervisor_dict["disk_limit"] = 50
         hypervisor_dict["cpu_limit"] = 2.0
         hypervisor_dict["network_limit"] = 100
+        hypervisor_dict["vlan_tag"] = 30
         hypervisor_dict["start_on_creation"] = True
         hypervisor_dict["tags"] = "flux;cumulus"
         hypervisor_dict["description"] = "# node-a\nkind: paid"
@@ -174,6 +175,7 @@ class TestHypervisor:
         assert hyper.disk_limit == 50
         assert hyper.cpu_limit == 2.0
         assert hyper.network_limit == 100
+        assert hyper.vlan_tag == 30
         assert hyper.start_on_creation is True
         assert hyper.tags == "flux;cumulus"
         assert hyper.description == "# node-a\nkind: paid"

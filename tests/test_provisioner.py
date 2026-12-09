@@ -212,6 +212,18 @@ class TestProvisionerValidation:
         assert api["description"] == description
         assert api["memory"] == 7680
 
+    async def test_a_vlan_tag_goes_on_the_nic(self, provisioner: Provisioner, mock_api: AsyncMock):
+        mock_api.get_next_id.return_value = ApiSuccess(payload=100)
+
+        tagged = await provisioner.create_vm_config(
+            vm_name="test-vm", tier="cumulus", network_bridge="vmbr0", vlan_tag=30, network_limit=18
+        )
+        plain = await provisioner.create_vm_config(vm_name="test-vm", tier="cumulus", network_bridge="vmbr0")
+
+        assert tagged is not None and plain is not None
+        assert tagged.net0 == "model=virtio,bridge=vmbr0,tag=30,rate=18"
+        assert plain.net0 == "model=virtio,bridge=vmbr0"
+
     async def test_create_vm_config_leaves_out_unset_tags_and_description(
         self, provisioner: Provisioner, mock_api: AsyncMock
     ):
@@ -473,7 +485,8 @@ class TestProvisionFailureReasons:
         hv.node, hv.vm_name, hv.vm_id, hv.node_tier = "pve1", "node-a", 264, "cumulus"
         hv.network, hv.iso_name = "vmbr0", "FluxLive.iso"
         hv.storage_images, hv.storage_iso, hv.storage_import = "local-lvm", "local", "local"
-        hv.disk_limit = hv.memory_mb = hv.cpu_limit = hv.network_limit = None
+        hv.disk_limit = hv.memory_mb = hv.cpu_limit = hv.network_limit = hv.vlan_tag = None
+        node.network.vlan = None
         hv.startup_config = hv.tags = hv.description = None
         hv.start_on_creation = True
         return node
@@ -487,6 +500,18 @@ class TestProvisionFailureReasons:
 
         assert ok is False
         assert failed == ["No console password: give one"]
+        mock_api.create_vm.assert_not_called()
+
+    async def test_a_vlan_set_twice_is_not_created(self, provisioner: Provisioner, mock_api: AsyncMock):
+        node = self.fluxnode()
+        node.hypervisor.vlan_tag = 30
+        node.network.vlan = 30
+        failed: list[str] = []
+
+        ok = await provisioner.provision_node(node, lambda good, msg: None if good else failed.append(msg))
+
+        assert ok is False
+        assert failed == ["VLAN set twice: give hypervisor.vlan_tag or network.vlan, not both"]
         mock_api.create_vm.assert_not_called()
 
     async def failures(self, provisioner: Provisioner) -> list[str]:

@@ -176,6 +176,9 @@ class Hypervisor:
     memory_mb: int | None = Field(default=None, gt=0)
     cpu_limit: float | None = None
     network_limit: int | None = None
+    # Proxmox tags the VM's NIC (`net0` `tag=`), so the guest sends plain frames. The
+    # alternative to the guest's own `network.vlan`; setting both tags every frame twice.
+    vlan_tag: int | None = Field(default=None, gt=0, lt=4095)
     start_on_creation: bool = False
 
     def to_dict(self) -> dict:

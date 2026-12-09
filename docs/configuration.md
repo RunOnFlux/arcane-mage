@@ -69,6 +69,7 @@ Controls where and how the VM is created on Proxmox.
 | `memory_mb` | integer | no | tier's memory | VM memory in MiB, overriding the tier's |
 | `cpu_limit` | float | no | | CPU limit (0.0-1.0) |
 | `network_limit` | integer | no | | Network rate limit in MB/s |
+| `vlan_tag` | integer | no | | VLAN tag (1-4094) Proxmox puts on the VM's NIC (`net0` `tag=`). The guest then sends untagged frames, so leave `network.vlan` unset: provisioning refuses both |
 
 Hardware tier specs:
 
@@ -204,7 +205,7 @@ VM network configuration. Defaults to DHCP if omitted.
 |---|---|---|---|---|
 | `ip_allocation` | string | no | `dhcp` | `dhcp` or `static` |
 | `address_config` | object | if static | | Static IP configuration (see below) |
-| `vlan` | integer | no | | VLAN tag (1-4095). Leave unset when the bridge is an SDN VNet in a VLAN zone: the host applies the tag, and a second tag from the guest leaves the VM with no network |
+| `vlan` | integer | no | | VLAN tag (1-4095). Leave unset when the bridge is an SDN VNet in a VLAN zone or when `hypervisor.vlan_tag` is set: the host applies the tag, and a second tag from the guest leaves the VM with no network |
 | `rate_limit` | integer | no | | Network rate limit. Must be 35, 75, 135, or 250 |
 
 **address_config** (required when `ip_allocation: static`):
