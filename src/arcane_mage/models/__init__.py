@@ -24,7 +24,7 @@ from .system import SystemConfig as SystemConfig
 
 # Internal types — importable via arcane_mage.models.network directly
 # but not part of the public API:
-# Address, Link, Route, ConfigParserDict, SystemdConfigParser
+# Address, Link, Route
 
 __all__ = [
     "AddressConfig",

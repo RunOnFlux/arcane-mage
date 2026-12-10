@@ -52,19 +52,6 @@ class TestAddressConfig:
         assert result["address"] == "192.168.1.10/24"
         assert result["gateway"] == "192.168.1.1"
 
-    def test_to_systemd_networkd_dict(self):
-        data = {
-            "address": "192.168.1.10/24",
-            "gateway": "192.168.1.1",
-            "dns": ["8.8.8.8"],
-        }
-        config = AddressConfig.from_dict(data)
-        result = config.to_systemd_networkd_dict()
-
-        assert result["Address"] == "192.168.1.10/24"
-        assert result["Gateway"] == "192.168.1.1"
-        assert "8.8.8.8" in result["DNS"]
-
 
 class TestNetworkConfig:
     def test_dhcp(self, network_dhcp_dict: dict):
@@ -98,24 +85,6 @@ class TestNetworkConfig:
 
         assert result["ip_allocation"] == "static"
         assert result["address_config"]["address"] == "192.168.44.13/24"
-
-    def test_systemd_dhcp_config(self):
-        config = NetworkConfig(ip_allocation="dhcp")
-        confs = config.systemd_ini_configs("eth0")
-
-        assert len(confs) == 1
-        filename, parser = confs[0]
-        assert filename == "20-eth0.network"
-        assert parser["Network"]["DHCP"] == "yes"
-
-    def test_systemd_vlan_config(self):
-        config = NetworkConfig(ip_allocation="dhcp", vlan=100)
-        confs = config.systemd_ini_configs("eth0")
-
-        assert len(confs) == 3
-        filenames = [c[0] for c in confs]
-        assert "20-eth0.100.netdev" in filenames
-        assert "20-eth0.100.network" in filenames
 
 
 class TestIdentifier:
