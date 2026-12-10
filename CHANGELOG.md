@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.0.0
+
+### Breaking Changes
+
+- **`NetworkConfig.systemd_ini_configs` and `AddressConfig.to_systemd_networkd_dict` are removed**, with `SystemdConfigParser` and `ConfigParserDict`. The ArcaneOS installer writes a node's systemd-networkd files from `network` (`vlan` included); arcane-mage passes the settings and writes no networkd files.
+
 ## 6.2.0
 
 ### Changed

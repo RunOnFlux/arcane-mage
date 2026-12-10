@@ -1,8 +1,6 @@
 from __future__ import annotations
 
 import re
-from ast import literal_eval
-from configparser import ConfigParser
 from dataclasses import fields
 from ipaddress import (
     AddressValueError,
@@ -19,27 +17,6 @@ import yaml
 from pydantic import TypeAdapter
 from pydantic.dataclasses import Field
 from pydantic.dataclasses import dataclass as py_dataclass
-
-
-class ConfigParserDict(dict):
-    def items(self):
-        for k, v in super().items():
-            if v.startswith("[") and v.endswith("]"):
-                for i in literal_eval(v):
-                    yield k, i
-            else:
-                yield k, v
-
-
-class SystemdConfigParser(ConfigParser):
-    def __init__(self, *args, **kwargs) -> None:
-        super().__init__(*args, **kwargs)
-
-        self._dict = ConfigParserDict
-
-    def optionxform(self, optionstr: str) -> str:
-        # this stops the keys being lowercased
-        return optionstr
 
 
 @py_dataclass
@@ -174,15 +151,6 @@ class AddressConfig:
     def to_dict(self) -> dict:
         return TypeAdapter(type(self)).dump_python(self, mode="json")
 
-    def to_systemd_networkd_dict(self) -> dict:
-        formatted = {
-            "Address": str(self.address),
-            "Gateway": str(self.gateway),
-            "DNS": [str(x) for x in self.dns],
-        }
-
-        return formatted
-
 
 @py_dataclass
 class NetworkConfig:
@@ -215,44 +183,6 @@ class NetworkConfig:
 
     def to_dict(self) -> dict:
         return TypeAdapter(type(self)).dump_python(self, mode="json", exclude_none=True)
-
-    def systemd_ini_configs(self, interface_name: str) -> list[tuple[str, SystemdConfigParser]]:
-        confs: list[tuple[str, SystemdConfigParser]] = []
-
-        int_conf = SystemdConfigParser()
-
-        confs.append((f"20-{interface_name}.network", int_conf))
-
-        dhcp = {"DHCP": "yes"}
-        static = {"DHCP": "no"}
-
-        address_config = self.address_config.to_systemd_networkd_dict() if self.address_config else {}
-
-        network_config = static if self.ip_allocation == "static" else dhcp
-        network_config |= address_config
-
-        int_conf["Match"] = {"Name": interface_name}
-
-        if self.vlan:
-            vlan_interface_name = f"{interface_name}.{self.vlan}"
-
-            vlan_netdev_conf = SystemdConfigParser()
-            vlan_int_conf = SystemdConfigParser()
-
-            vlan_netdev_conf["NetDev"] = {
-                "Name": vlan_interface_name,
-                "Kind": "vlan",
-            }
-            vlan_netdev_conf["VLAN"] = {"Id": str(self.vlan)}
-            vlan_int_conf["Network"] = network_config
-            int_conf["Network"] = {"DHCP": "no", "VLAN": vlan_interface_name}
-
-            confs.append((f"20-{vlan_interface_name}.netdev", vlan_netdev_conf))
-            confs.append((f"20-{vlan_interface_name}.network", vlan_int_conf))
-        else:
-            int_conf["Network"] = network_config
-
-        return confs
 
 
 def chain_source_address(ip: IPv4Address, *, labnet: bool) -> bool:
