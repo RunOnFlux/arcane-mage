@@ -153,7 +153,7 @@ A lab image carries no lab of its own: it installs only from a config naming one
 
 #### fluxnode.dev_token (optional)
 
-A one-line dev-channel enrolment token, bound to `fluxnode.identity`. It is written to the installer config unchanged, and the installer verifies it against the identity.
+A one-line dev-channel enrolment token, bound to the collateral in `fluxnode.identity` (`tx_id` and `output_id`). It is written to the installer config unchanged, and the installer verifies it against that collateral.
 
 #### fluxnode.notifications (optional)
 
