@@ -130,7 +130,7 @@ Fluxnode identity, network, notifications, and delegate configuration.
 | `private_chain_sources` | list[string] | no | `[]` | `ip:port` pairs the node streams the chain from |
 | `params_source` | string | no | | `ip:port` the node fetches fluxd's zk params from. Unset, it downloads them from Flux |
 
-A chain source or params source is kept only at a unicast address on a LAN, or, for a node installing onto labnet, also at a global address on labnet's internet. Loopback, link-local, multicast, unspecified, reserved and broadcast addresses are dropped, as is anything not in `ip:port` form.
+A chain source or params source is kept only at a unicast address on a LAN, or, for a node installing onto devnet, also at a global address on the lab's internet. Loopback, link-local, multicast, unspecified, reserved and broadcast addresses are dropped, as is anything not in `ip:port` form.
 
 #### fluxnode.chain (optional)
 
@@ -138,9 +138,9 @@ The network the node installs onto, fixed at install. Omit it for mainnet.
 
 | Field | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `network` | string | no | `mainnet` | `mainnet` or `labnet` |
-| `key` | string | for labnet | | The lab's compressed public key (66 hex characters, `02`/`03` prefix). Not allowed for mainnet |
-| `update_url` | string | for labnet | | The lab's CDN, where the node's updater finds lab builds (`http(s)://<host>/arcane`). Not allowed for mainnet |
+| `network` | string | no | `mainnet` | `mainnet` or `devnet` |
+| `key` | string | for devnet | | The lab's compressed public key (66 hex characters, `02`/`03` prefix). Not allowed for mainnet |
+| `update_url` | string | for devnet | | The lab's CDN, where the node's updater finds lab builds (`http(s)://<host>/arcane`). Not allowed for mainnet |
 
 A lab image carries no lab of its own: it installs only from a config naming one, with the lab's donor as `fluxnode.network.params_source` (and a chain source), and never onto mainnet. A release image installs onto mainnet only and refuses any lab setting. The installer checks that the identity key belongs to the chain's network.
 

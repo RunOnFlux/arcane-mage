@@ -6,7 +6,7 @@ Ansible collection for provisioning ArcaneOS FluxNodes on Proxmox hypervisors us
 
 - Python >= 3.13 on the Ansible controller
 - ansible-core >= 2.22.0
-- `arcane-mage >= 6.2.0` (`pip install "arcane-mage>=6.2.0"`) in the Python that runs the modules
+- `arcane-mage >= 8.0.0` (`pip install "arcane-mage>=8.0.0"`) in the Python that runs the modules
 - Proxmox VE >= 8.4.1
 - Proxmox API token with appropriate permissions
 
@@ -14,7 +14,7 @@ Ansible collection for provisioning ArcaneOS FluxNodes on Proxmox hypervisors us
 
 ```bash
 ansible-galaxy collection install runonflux.arcane_mage
-pip install "arcane-mage>=6.2.0"
+pip install "arcane-mage>=8.0.0"
 ```
 
 ### From source (development)
@@ -46,7 +46,7 @@ collections_path = /path/to/arcane-mage
 
 All modules use `delegate_to: localhost` since they communicate with Proxmox via its REST API.
 
-`provision` installs onto mainnet unless `chain` says otherwise. A labnet install sets `chain` (`network: labnet`, `key`, `update_url`) and `params_source`, the lab's donor.
+`provision` installs onto mainnet unless `chain` says otherwise. A devnet install sets `chain` (`network: devnet`, `key`, `update_url`) and `params_source`, the lab's donor.
 
 ## Quick Start
 

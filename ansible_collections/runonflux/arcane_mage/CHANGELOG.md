@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.0.0
+
+### Breaking Changes
+
+- `provision` takes `chain.network: devnet` for a lab, where it took `labnet`.
+
+### Changed
+
+- Needs arcane-mage 8.0.0.
+
 ## 2.3.0
 
 ### Changed

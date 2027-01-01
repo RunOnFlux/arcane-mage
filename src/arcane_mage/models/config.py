@@ -61,7 +61,7 @@ class ArcaneOsConfig:
     async def write_installer_config(self, file_path: Path) -> bool:
         chain = self.fluxnode.chain
         res = await self.fluxnode.network.write_installer_config(
-            file_path, labnet=chain is not None and chain.network == "labnet"
+            file_path, devnet=chain is not None and chain.network == "devnet"
         )
 
         return res

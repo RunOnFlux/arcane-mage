@@ -89,7 +89,7 @@ class TestFluxnodeConfig:
 
 LAB_KEY = "036fb1722c93444bc06daffaacc58c38e9e9c17b7fb2758486c26d13160e4eb4aa"
 LAB_CDN = "http://172.16.32.215/arcane"
-LAB = {"network": "labnet", "key": LAB_KEY, "update_url": LAB_CDN}
+LAB = {"network": "devnet", "key": LAB_KEY, "update_url": LAB_CDN}
 DONOR = {"private_chain_sources": ["25.47.0.2:16127"], "params_source": "25.47.0.2:16127"}
 
 
@@ -97,20 +97,20 @@ class TestFluxnodeChain:
     def test_absent_chain_is_not_written(self, fluxnode_dict: dict):
         assert "chain" not in FluxnodeConfig.from_dict(fluxnode_dict).to_dict()
 
-    def test_labnet_chain_round_trips(self, fluxnode_dict: dict):
+    def test_devnet_chain_round_trips(self, fluxnode_dict: dict):
         raw = {**fluxnode_dict, "chain": LAB | {"key": LAB_KEY.upper()}, "network": DONOR}
         assert FluxnodeConfig.from_dict(raw).to_dict()["chain"] == LAB
 
-    def test_a_labnet_install_names_its_donor(self, fluxnode_dict: dict):
+    def test_a_devnet_install_names_its_donor(self, fluxnode_dict: dict):
         with pytest.raises(ValueError, match="params_source"):
             FluxnodeConfig.from_dict({**fluxnode_dict, "chain": LAB})
 
     @pytest.mark.parametrize(
         "chain",
         [
-            {"network": "labnet", "update_url": LAB_CDN},
+            {"network": "devnet", "update_url": LAB_CDN},
             LAB | {"key": "04" + LAB_KEY[2:]},
-            {"network": "labnet", "key": LAB_KEY},
+            {"network": "devnet", "key": LAB_KEY},
             LAB | {"update_url": "ftp://172.16.32.215/arcane"},
             {"network": "mainnet", "key": LAB_KEY},
             {"network": "mainnet", "update_url": LAB_CDN},

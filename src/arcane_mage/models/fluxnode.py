@@ -34,26 +34,26 @@ COMPRESSED_PUBKEY = re.compile(r"0[23][0-9a-f]{64}")
 @py_dataclass
 class FluxnodeChainConfig:
     """The network the node installs onto, fixed at install: absent, mainnet;
-    for a lab, labnet, the lab's compressed public key and `update_url`, the lab's
+    for a lab, devnet, the lab's compressed public key and `update_url`, the lab's
     CDN its updater reads (a lab image carries no lab of its own). The installer
     checks the identity key belongs to it; a release image refuses any lab."""
 
-    network: Literal["mainnet", "labnet"] = "mainnet"
+    network: Literal["mainnet", "devnet"] = "mainnet"
     key: str | None = None
     update_url: str | None = None
 
     @model_validator(mode="after")
     def check_lab(self) -> FluxnodeChainConfig:
-        if self.network == "labnet":
+        if self.network == "devnet":
             key = (self.key or "").lower()
             if not COMPRESSED_PUBKEY.fullmatch(key):
-                raise ValueError("labnet needs key: the lab's compressed public key (66 hex, 02/03)")
+                raise ValueError("devnet needs key: the lab's compressed public key (66 hex, 02/03)")
             self.key = key
             url = urlsplit(self.update_url or "")
             if url.scheme not in ("http", "https") or not url.hostname:
-                raise ValueError("labnet needs update_url: the lab's CDN, e.g. http://cdn.lab/arcane")
+                raise ValueError("devnet needs update_url: the lab's CDN, e.g. http://cdn.lab/arcane")
         elif self.key is not None or self.update_url is not None:
-            raise ValueError("key and update_url are for labnet only")
+            raise ValueError("key and update_url are for devnet only")
         return self
 
 
@@ -75,8 +75,8 @@ class FluxnodeConfig:
 
     @model_validator(mode="after")
     def check_lab_donor(self) -> FluxnodeConfig:
-        if self.chain is not None and self.chain.network == "labnet" and not self.network.params_source:
-            raise ValueError("a labnet install names the lab's donor as network.params_source")
+        if self.chain is not None and self.chain.network == "devnet" and not self.network.params_source:
+            raise ValueError("a devnet install names the lab's donor as network.params_source")
         return self
 
     @classmethod
