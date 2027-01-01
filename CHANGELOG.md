@@ -1,5 +1,12 @@
 # Changelog
 
+## 8.0.0
+
+### Breaking Changes
+
+- **A lab's chain is `network: devnet`**, where it was `labnet`: fluxd and fluxbench name that kind of chain devnet, and the ISOs that carry them install onto it by that name. `labnet` is refused. An ISO from before the rename needs arcane-mage 7.
+- `NetworkConfig.write_installer_config` and `chain_source_address` take `devnet` where they took `labnet`.
+
 ## 7.0.0
 
 ### Breaking Changes

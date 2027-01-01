@@ -191,7 +191,7 @@ options:
   params_source:
     description: >
       Where the node fetches fluxd's zk params (C(ip:port)). Unset, it uses Flux's
-      download host. A labnet install names the lab's donor here.
+      download host. A devnet install names the lab's donor here.
     type: str
     version_added: "2.0.0"
   notifications:
@@ -210,7 +210,7 @@ options:
   chain:
     description: >
       The network the node installs onto, fixed at install. Unset, mainnet.
-      A labnet install also sets I(params_source).
+      A devnet install also sets I(params_source).
     type: dict
     version_added: "2.0.0"
     suboptions:
@@ -218,20 +218,20 @@ options:
         description: Network to install onto.
         type: str
         default: mainnet
-        choices: [mainnet, labnet]
+        choices: [mainnet, devnet]
       key:
         description: >
           The lab's compressed public key (66 hex characters, 02 or 03 prefix).
-          Required when I(network=labnet).
+          Required when I(network=devnet).
         type: str
       update_url:
         description: >
           The lab's CDN, read by the node's updater (e.g., http://cdn.lab/arcane).
-          Required when I(network=labnet).
+          Required when I(network=devnet).
         type: str
 requirements:
   - "python >= 3.13"
-  - "arcane-mage >= 6.2.0"
+  - "arcane-mage >= 8.0.0"
 author:
   - RunOnFlux (@RunOnFlux)
 """
@@ -264,7 +264,7 @@ EXAMPLES = r"""
     start: true
   delegate_to: localhost
 
-- name: Provision a labnet node
+- name: Provision a devnet node
   runonflux.arcane_mage.provision:
     api_url: "https://192.168.1.100:8006"
     api_token: "{{ proxmox_token }}"
@@ -280,7 +280,7 @@ EXAMPLES = r"""
     output_id: 0
     params_source: "25.47.0.1:16127"
     chain:
-      network: labnet
+      network: devnet
       key: "{{ lab_public_key }}"
       update_url: "http://cdn.lab/arcane"
   delegate_to: localhost
@@ -558,11 +558,11 @@ def main():
         chain=dict(
             type="dict",
             options=dict(
-                network=dict(type="str", default="mainnet", choices=["mainnet", "labnet"]),
+                network=dict(type="str", default="mainnet", choices=["mainnet", "devnet"]),
                 key=dict(type="str", no_log=False),
                 update_url=dict(type="str"),
             ),
-            required_if=[("network", "labnet", ["key", "update_url"])],
+            required_if=[("network", "devnet", ["key", "update_url"])],
         ),
     )
 

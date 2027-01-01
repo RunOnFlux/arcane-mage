@@ -185,9 +185,9 @@ class NetworkConfig:
         return TypeAdapter(type(self)).dump_python(self, mode="json", exclude_none=True)
 
 
-def chain_source_address(ip: IPv4Address, *, labnet: bool) -> bool:
+def chain_source_address(ip: IPv4Address, *, devnet: bool) -> bool:
     """Whether a node may stream its chain from `ip`: a unicast address on a LAN,
-    or, installing onto labnet, on labnet's internet too. Loopback, link-local,
+    or, installing onto devnet, on the lab's internet too. Loopback, link-local,
     multicast, unspecified, reserved and broadcast addresses are never a source,
     though Python counts several of them private."""
     if ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_unspecified or ip.is_reserved:
@@ -196,7 +196,7 @@ def chain_source_address(ip: IPv4Address, *, labnet: bool) -> bool:
         return False
     if ip.is_private:
         return True
-    return labnet and ip.is_global
+    return devnet and ip.is_global
 
 
 @py_dataclass
@@ -212,10 +212,10 @@ class FluxnodeNetworkConfig:
     def to_dict(self) -> dict:
         return TypeAdapter(type(self)).dump_python(self, mode="json", exclude_defaults=True)
 
-    async def write_installer_config(self, file_path: Path | str, *, labnet: bool = False) -> bool:
+    async def write_installer_config(self, file_path: Path | str, *, devnet: bool = False) -> bool:
         """Writes the installer's network section. A chain source is kept only at a
         unicast address a node can stream from: on a LAN, or, for a node installing
-        onto labnet, also on labnet's internet, where the lab's donor answers."""
+        onto devnet, also on the lab's internet, where the lab's donor answers."""
         # we let the configure app set the local chain sources
         ip_pattern = r"^((25[0-5]|(2[0-4]|1\d|[1-9]|)\d)\.?\b){4}$"
         port_pattern = (
@@ -230,7 +230,7 @@ class FluxnodeNetworkConfig:
                 return False
             if not re.match(ip_pattern, ip) or not re.match(port_pattern, port):
                 return False
-            return chain_source_address(IPv4Address(ip), labnet=labnet)
+            return chain_source_address(IPv4Address(ip), devnet=devnet)
 
         filtered_chain_sources = [s for s in self.private_chain_sources if source_kept(s)]
 

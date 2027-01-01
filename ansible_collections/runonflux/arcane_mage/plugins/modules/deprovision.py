@@ -37,7 +37,7 @@ options:
     type: int
 requirements:
   - "python >= 3.13"
-  - "arcane-mage >= 6.2.0"
+  - "arcane-mage >= 8.0.0"
 author:
   - RunOnFlux (@RunOnFlux)
 """

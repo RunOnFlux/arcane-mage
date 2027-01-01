@@ -52,7 +52,7 @@ def params(**overrides):
 
 
 def lab_chain():
-    return {"network": "labnet", "key": LAB_KEY, "update_url": "http://cdn.lab/arcane"}
+    return {"network": "devnet", "key": LAB_KEY, "update_url": "http://cdn.lab/arcane"}
 
 
 def test_mainnet_config_has_no_chain():
@@ -61,17 +61,17 @@ def test_mainnet_config_has_no_chain():
     assert config.fluxnode.chain is None
 
 
-def test_labnet_config_reaches_the_library():
+def test_devnet_config_reaches_the_library():
     config = ArcaneOsConfig.from_dict(build_config_dict(params(chain=lab_chain(), params_source="25.47.0.1:16127")))
 
     chain = config.fluxnode.chain
     assert chain is not None
-    assert chain.network == "labnet"
+    assert chain.network == "devnet"
     assert chain.update_url == "http://cdn.lab/arcane"
     assert config.fluxnode.network.params_source == "25.47.0.1:16127"
 
 
-def test_labnet_config_needs_the_donor():
+def test_devnet_config_needs_the_donor():
     with pytest.raises(ValueError, match="params_source"):
         ArcaneOsConfig.from_dict(build_config_dict(params(chain=lab_chain())))
 
@@ -84,13 +84,13 @@ def test_missing_library_fails_the_task(module):
 
 
 def test_older_library_fails_the_task(module):
-    with patch.object(library, "version", return_value="6.0.0"), pytest.raises(FailJson):
+    with patch.object(library, "version", return_value="7.0.0"), pytest.raises(FailJson):
         library.require_arcane_mage(module, None)
 
-    assert "found 6.0.0" in module.fail_json.call_args.kwargs["msg"]
+    assert "found 7.0.0" in module.fail_json.call_args.kwargs["msg"]
 
 
-@pytest.mark.parametrize("installed", ["6.2.0", "6.2.10", "7.0.0"])
+@pytest.mark.parametrize("installed", ["8.0.0", "8.0.10", "9.0.0"])
 def test_current_library_passes(module, installed):
     with patch.object(library, "version", return_value=installed):
         library.require_arcane_mage(module, None)
