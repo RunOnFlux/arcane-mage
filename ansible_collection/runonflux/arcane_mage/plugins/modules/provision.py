@@ -146,6 +146,10 @@ options:
     type: list
     elements: str
     default: ["1.1.1.1", "8.8.8.8"]
+  private_chain_sources:
+    description: Nodes to copy the chain from first (private ip:port each), before the download server.
+    type: list
+    elements: str
   upnp_port:
     description: UPnP port for FluxNode communication.
     type: int
@@ -257,6 +261,8 @@ def build_config_dict(params):
         network["upnp_port"] = params["upnp_port"]
     if params.get("router_address") is not None:
         network["router_address"] = params["router_address"]
+    if params.get("private_chain_sources"):
+        network["private_chain_sources"] = params["private_chain_sources"]
     if network:
         fluxnode["network"] = network
 
@@ -415,6 +421,7 @@ def main():
         gateway=dict(type="str"),
         dns=dict(type="list", elements="str", default=["1.1.1.1", "8.8.8.8"]),
         upnp_port=dict(type="int"),
+        private_chain_sources=dict(type="list", elements="str"),
         router_address=dict(type="str"),
         notifications=dict(type="dict", default={}),
         delegate=dict(type="dict", no_log=True),
