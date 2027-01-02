@@ -93,6 +93,11 @@ options:
       If omitted, console login is disabled (SSH key only).
     type: str
     no_log: true
+  console_password_hash:
+    description:
+      - Its yescrypt hash, used as it is, in place of console_password.
+    type: str
+    no_log: true
   ssh_pubkey:
     description: SSH public key for the operator account (OpenSSH format).
     type: str
@@ -337,7 +342,9 @@ async def run_provision(params):
     config_dict = build_config_dict(params)
 
     # Hash the console password if provided
-    if params.get("console_password"):
+    if params.get("console_password_hash"):
+        config_dict["system"]["hashed_console"] = params["console_password_hash"]
+    elif params.get("console_password"):
         hp = HashedPassword(password=params["console_password"])
         config_dict["system"]["hashed_console"] = hp.hash()
 
@@ -395,6 +402,7 @@ def main():
         network_limit=dict(type="int"),
         hostname=dict(type="str", required=True),
         console_password=dict(type="str", no_log=True),
+        console_password_hash=dict(type="str", no_log=True),
         ssh_pubkey=dict(type="str"),
         keyboard_layout=dict(type="str", default="us"),
         keyboard_variant=dict(type="str", default=""),
